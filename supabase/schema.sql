@@ -25,7 +25,7 @@ insert into storage.buckets (id, name, public)
 values ('photos', 'photos', false)
 on conflict (id) do nothing;
 
--- Items handed out (added later; also in supabase/migrations/20261220000000_items.sql)
+-- Items handed out (added later; also in supabase/migrations/20261220093326_items.sql)
 create table if not exists public.items (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),

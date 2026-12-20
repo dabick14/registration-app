@@ -15,7 +15,7 @@ Stack: Next.js, Supabase (Postgres + private photo storage), hosted on Vercel.
 
 ### 1. Supabase
 1. Create a project at https://supabase.com (free tier is fine).
-2. Open **SQL Editor -> New query**, paste the contents of `supabase/schema.sql`, click **Run**. This creates the `registrations`, `items` and `deliveries` tables and the private `photos` bucket. (Already set up before items were added? Run just `supabase/migrations/20261220000000_items.sql`.)
+2. Open **SQL Editor -> New query**, paste the contents of `supabase/schema.sql`, click **Run**. This creates the `registrations`, `items` and `deliveries` tables and the private `photos` bucket. (Already set up before items were added? Run just `supabase/migrations/20261220093326_items.sql`.)
 3. Open **Project Settings -> API** and copy the **Project URL** and the **service_role** key. Keep the service_role key secret.
 
 ### 2. Vercel
