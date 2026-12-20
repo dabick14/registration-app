@@ -81,3 +81,14 @@ button.primary:disabled { opacity: .6; cursor: wait; }
 .rec dd { margin: 0; overflow-wrap: anywhere; }
 .rec .meta { color: var(--muted); font-size: .85rem; margin-top: 8px; }
 @media (max-width: 480px) { .rec dl { grid-template-columns: 1fr; } .rec dt { margin-top: 6px; } }
+.items { margin: 12px 0; }
+.items summary { font-weight: 600; cursor: pointer; }
+.chips { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.chips button { border: 0; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.search select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; }
+.give { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.give label { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 400; cursor: pointer; }
+.give input { width: 22px; height: 22px; padding: 0; accent-color: var(--accent); flex: none; }
+.give label.on span { font-weight: 600; }
+.give small { font-weight: 400; color: var(--muted); }

@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 import LogoutButton from "@/components/LogoutButton";
+import ItemsManager from "@/components/ItemsManager";
+import GiveChecklist from "@/components/GiveChecklist";
 
 export const dynamic = "force-dynamic";
 
@@ -17,23 +19,47 @@ type Row = {
   residence: string | null;
   photos: string[];
   registered_by: string | null;
+  deliveries: { item_id: string; given_at: string; given_by: string | null }[];
 };
+type Item = { id: string; name: string };
 
-export default async function Records({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function Records({ searchParams }: { searchParams: Promise<{ q?: string; give?: string }> }) {
   const session = await getSession();
   if (!session) redirect("/login");
   if (session.role !== "admin") redirect("/");
 
-  const q = ((await searchParams).q ?? "").trim().replace(/[%,()*]/g, " ").slice(0, 60);
+  const params = await searchParams;
+  const q = (params.q ?? "").trim().replace(/[%,()*]/g, " ").slice(0, 60);
   const db = supabaseAdmin();
 
-  let query = db.from("registrations").select("*").order("created_at", { ascending: false }).limit(200);
+  const { data: itemData } = await db.from("items").select("id, name").eq("active", true).order("created_at");
+  const items = (itemData ?? []) as Item[];
+
+  // Optional filter: "got:<item id>" or "not:<item id>".
+  const [giveMode, giveItem] = (params.give ?? "").split(":");
+  const giveFilter =
+    (giveMode === "got" || giveMode === "not") && items.some((i) => i.id === giveItem)
+      ? { mode: giveMode, item: giveItem }
+      : null;
+
+  const cols = "*, deliveries(item_id, given_at, given_by)";
+  let query = db
+    .from("registrations")
+    .select(
+      giveFilter?.mode === "got" ? `${cols}, f:deliveries!inner(item_id)` : giveFilter ? `${cols}, f:deliveries(item_id)` : cols,
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (giveFilter) {
+    query = query.eq("f.item_id", giveFilter.item);
+    if (giveFilter.mode === "not") query = query.is("f", null);
+  }
   if (q) {
     const p = `%${q}%`;
     query = query.or(`name.ilike.${p},phone.ilike.${p},helper_name.ilike.${p},residence.ilike.${p},workplace.ilike.${p}`);
   }
   const { data, error } = await query;
-  const rows = (data ?? []) as Row[];
+  const rows = (data ?? []) as unknown as Row[];
 
   // Signed links for photos, valid one hour.
   const allPaths = rows.flatMap((r) => r.photos);
@@ -53,10 +79,23 @@ export default async function Records({ searchParams }: { searchParams: Promise<
           <a href="/">Register someone</a> · <a href="/api/export">Download CSV</a> · <LogoutButton />
         </span>
       </div>
+      <ItemsManager items={items} />
       <form className="search" action="/records">
         <input name="q" defaultValue={q} placeholder="Search name, phone, place…" aria-label="Search" />
+        {items.length > 0 && (
+          <select name="give" defaultValue={giveFilter ? `${giveFilter.mode}:${giveFilter.item}` : ""} aria-label="Filter by item">
+            <option value="">Everyone</option>
+            {items.map((i) => (
+              <option key={`not:${i.id}`} value={`not:${i.id}`}>Not yet given: {i.name}</option>
+            ))}
+            {items.map((i) => (
+              <option key={`got:${i.id}`} value={`got:${i.id}`}>Given: {i.name}</option>
+            ))}
+          </select>
+        )}
         <button>Search</button>
       </form>
+      {(q || giveFilter) && <p className="sub">Showing {rows.length}{rows.length === 200 ? " (first 200)" : ""} · <a href="/records">Clear</a></p>}
       {error && <p className="err">Could not load records.</p>}
       {rows.length === 0 && !error && <p className="sub">Nothing found.</p>}
       {rows.map((r) => (
@@ -82,6 +121,11 @@ export default async function Records({ searchParams }: { searchParams: Promise<
               })}
             </div>
           )}
+          <GiveChecklist
+            registrationId={r.id}
+            items={items}
+            initial={Object.fromEntries(r.deliveries.map((d) => [d.item_id, { given_at: d.given_at, given_by: d.given_by }]))}
+          />
           <div className="meta">
             Registered by {r.registered_by ?? "unknown"} · {new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Africa/Accra" })}
           </div>
