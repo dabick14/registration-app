@@ -45,3 +45,4 @@ npm run dev                  # http://localhost:3000
 - This holds sensitive personal data. Use strong PINs, don't share the admin PIN, and don't post the service_role key anywhere.
 - To fix or delete a wrong entry, use the Supabase dashboard (**Table Editor -> registrations**).
 - Photos are limited to 5 per person; the CSV lists the photo count, not the images.
+tick tick functionality 
